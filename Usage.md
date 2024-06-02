@@ -89,7 +89,7 @@ Inertia::subscribe(
 
 ## Your Project-Specific Setup
 Let's use the following Route and its action callback as an example:
-- The route's action callback is accepted by your request handler's constructor as a fallback.
+- The route's action callback is accepted by your [request handler](https://github.com/TheWebSolver/pipeline/wiki/PSR%E2%80%907-&-PSR%E2%80%9015-Bridge#main-request-handler)'s constructor as a fallback.
 - The request handler handles all the middleware and invokes the route action callback with the `$request` and the last middleware's `$response`.
 - These `$request` and `$response` are then passed to `Inertia::render()`, which returns the final response.
 
