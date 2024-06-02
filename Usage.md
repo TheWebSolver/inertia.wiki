@@ -1,25 +1,8 @@
 Use this InertiaJS library in your own PHP project and create a Single-Page Application hassle-free.
 
-To be able to use InertiaJS, create Response Factory that returns appropriate response based on whether Inertia is being loaded or not. Abstract protected methods accepts a response interface that is provided by the last middleware as part of request/response cycle.
+To be able to use InertiaJS, create a Response Factory that returns an appropriate response based on whether Inertia is being loaded or not. Abstract protected methods accept a response object that is provided by the last middleware as part of the request/response cycle.
 
-> If you're using _[Pipeline](https://github.com/TheWebSolver/pipeline)_ (which you should by the way _[see wiki](https://github.com/TheWebSolver/pipeline#psr-7--psr-15-bridge)_), then register Request attribute name for setting/getting Response as below and let Pipeline handle the rest.
-
-In your project's root file:
-
-```php
-use TheWebSolver\Codegarage\Lib\PipelineBridge;
-use TheWebSolver\Codegarage\Lib\Inertia\Adapter;
-
-InertiaAdapter::setMiddlewareResponseKey( PipelineBridge::MIDDLEWARE_RESPONSE );
-```
-
-> If you're not using _[Pipeline](https://github.com/TheWebSolver/pipeline)_, the Request Handler must pass Middleware's Response as Request attribute. Register the same Request attribute's name you used (for eg: _**`middlewareResponse`**_ when adding response as attribute value. This must be done to have Response headers added by the [Inertia Middleware](/Src/Middleware.php) intact. The exact implementation is up to you. Add it like so:
-
-```php
-use TheWebSolver\Codegarage\Lib\Inertia\Adapter;
-
-InertiaAdapter::setMiddlewareResponseKey( 'middlewareResponse' );
-```
+> The Request Handler's response must include the Inertia middleware's Response headers. If your project does not facilitate such a feature, use [Pipeline Bridge](https://github.com/TheWebSolver/pipeline/wiki/PSR%E2%80%907-&-PSR%E2%80%9015-Bridge).
 
 ## Create Factory
 Eg: In PHP file named **`InertiaResponseFactory.php`** that contains InertiaResponseFactory class:
@@ -36,9 +19,16 @@ class InertiaResponseFactory extends ResponseFactory {
 	 * - The header may have Content-Type as `text/html` or similar.
 	 */
 	protected function html( ResponseInterface $previous ): ResponseInterface {
-		return new class( $previous ) implements ResponseInterface {
-			// ...implement your logic to render full HTML page string as response body.
-		};
+		return $previous
+			->withHeader('Content-Type', 'text/html')
+			->withBody((new StreamFactory())->createStream(
+				htmlspecialchars(
+					string: json_encode( data: $this->body ),
+					flags: ENT_QUOTES,
+					encoding: 'UTF-8',
+					double_encode: true
+				)
+			));
 	}
 
 	/**
@@ -50,13 +40,12 @@ class InertiaResponseFactory extends ResponseFactory {
 	 *   `$response->getBody()->getContents()` is called.
 	 */
 	protected function json( ResponseInterface $previous ): ResponseInterface {
-		return new class( $previous ) implements ResponseInterface {
-			// ...implement logic to pass JSON encoded data as response body.
-		};
+		return $previous
+			->withHeader('Content-Type', 'application/json')
+			->withBody((new StreamFactory())->createStream(json_encode($this->body)));
 	}
 }
 ```
-
 ## DI and Auto-wiring
 
 In your project's root file:
