@@ -88,19 +88,23 @@ Inertia::subscribe(
 ```
 
 ## Your Project-Specific Setup
-Once everything is setup, we're ready to perform HTTP request/response. We'll assume your project has routes that takes middleware. Following codes are assumed and these implementations may/may not be applied to your project. The default root view name is set to "inertia". You can update it when passing the middleware.
+Let's use the following Route and its action callback as an example:
+- The route's action callback is accepted by your request handler's constructor as a fallback.
+- The request handler handles all the middleware and invokes the route action callback with the `$request` and the last middleware's `$response`.
+- These `$request` and `$response` are then passed to `Inertia::render()`, which returns the final response.
 
 ```php
+use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use TheWebSolver\Codegarage\Lib\Inertia\Middleware;
 
 // Optional. Custom path to default root view. If not provided, it will search for php file named "inertia".
 $view = 'path/to/first/loaded/by/server/templateFile.php';
 
-Route::get( '/posts/', function( ServerRequestInterface $request ) {
-	// Required. Props computed from API.
+Route::get('/posts/', function(ServerRequestInterface $request, ResponseInterface $response) {
+	// Props are required.
 	$posts = array();
 
-	return Inertia::render( $request, component: 'posts', props: compact( 'posts' ) );
-} )->middleware( new Middleware()->set( version: 'usuallyScriptVersion', rootView: $view ) );
+	return Inertia::render($request, $response, component: 'posts', props: compact('posts'));
+} )->middleware(new Middleware()->set(version: 'usuallyScriptVersion', rootView: $view));
 ```
