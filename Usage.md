@@ -89,19 +89,20 @@ Inertia::subscribe(
 
 ## Your Project-Specific Setup
 Let's use the following Route and its action callback as an example:
-- The route's action callback is accepted by your [request handler](https://github.com/TheWebSolver/pipeline/wiki/PSR%E2%80%907-&-PSR%E2%80%9015-Bridge#main-request-handler)'s constructor as a fallback.
-- The request handler handles all the middleware and invokes the route action callback with the `$request` and the last middleware's `$response`.
-- These `$request` and `$response` are then passed to `Inertia::render()`, which returns the final response.
+- The route's _**action**_ Closure (lambda function) is accepted by your [request handler](https://github.com/TheWebSolver/pipeline/wiki/PSR%E2%80%907-&-PSR%E2%80%9015-Bridge#main-request-handler)'s constructor as a fallback.
+- The request handler handles all the middleware and invokes the route _**action**_ Closure with the `$request` and the last middleware's `$response`.
+- These `$request` and `$response` args are passed through `Inertia::render()` API, which are accepted by [`InertiaResponseFactory`](https://github.com/TheWebSolver/inertia/wiki/Usage/_edit#create-factory)'s abstract methods. Then, the final response is returned.
 
 ```php
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use TheWebSolver\Codegarage\Lib\Inertia\Inertia;
 use TheWebSolver\Codegarage\Lib\Inertia\Middleware;
 
 // Optional. Custom path to default root view. If not provided, it will search for php file named "inertia".
 $view = 'path/to/first/loaded/by/server/templateFile.php';
 
-Route::get('/posts/', function(ServerRequestInterface $request, ResponseInterface $response) {
+Route::get('/posts/', action: function(ServerRequestInterface $request, ResponseInterface $response) {
 	// Props are required.
 	$posts = array();
 
