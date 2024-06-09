@@ -91,7 +91,7 @@ Inertia::subscribe(
 Let's use the following Route and its action callback as an example:
 - The route's _**action**_ Closure (lambda function) is accepted by your [request handler](https://github.com/TheWebSolver/pipeline/wiki/PSR%E2%80%907-&-PSR%E2%80%9015-Bridge#main-request-handler)'s constructor as a fallback.
 - The request handler handles all the middleware and invokes the route _**action**_ Closure with the `$request` and the last middleware's `$response`.
-- These `$request` and `$response` args are passed through `Inertia::render()` API, which are accepted by [`InertiaResponseFactory`](https://github.com/TheWebSolver/inertia/wiki/Usage/_edit#create-factory)'s abstract methods. Then, the final response is returned.
+- These `$request` and `$response` args are passed through `Inertia::render()` API, which are accepted by [`InertiaResponseFactory`](https://github.com/TheWebSolver/inertia/wiki/Usage#create-factory)'s abstract methods. Then, the final response is returned.
 
 ```php
 use Psr\Http\Message\ResponseInterface;
